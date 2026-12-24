@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus Pharmacy</title>
+<style>
+:root{--green:#087f5b;--dark:#12352b;--mint:#e9f7f1;--bg:#f5f8f7;--muted:#66756f;--line:#e3ebe7}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#20312b}
+header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1100px;margin:auto;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;color:var(--green)}.brand span{color:var(--dark)}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:700;cursor:pointer}
+button:hover,.btn:hover{filter:brightness(.94)}button.secondary{background:#edf4f0;color:var(--dark)}button.danger{background:#fff0ef;color:#b42318}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1100px;margin:26px auto;padding:0 20px}
+.hero{background:linear-gradient(120deg,#e4f5ed,#f7fbf8);padding:28px;border-radius:18px;margin-bottom:22px}
+.hero h1{margin:0 0 8px;color:var(--dark);font-size:30px}.hero p{color:var(--muted);margin:0;line-height:1.5}
+.toolbar{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.toolbar input{flex:1;min-width:200px}
+input,select{width:100%;padding:11px 12px;border:1px solid #ccd9d2;border-radius:9px;font-size:14px;background:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #153b2b0a}
+.med-icon{height:90px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:43px;margin-bottom:13px}
+.card h3{margin:4px 0 7px;font-size:18px}.desc{color:var(--muted);font-size:13px;line-height:1.45;min-height:36px}
+.price{font-weight:800;color:var(--green);font-size:19px;margin:12px 0 5px}
+.stock{font-size:13px;margin:6px 0 12px}.available{color:#087f5b}.low{color:#b66a00}.out{color:#b42318}
+.buyrow{display:flex;gap:8px}.buyrow input{width:75px}.buyrow button{flex:1}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+.hidden{display:none!important}.muted{color:var(--muted)}.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted)}
+.total{text-align:right;font-size:20px;font-weight:800;margin:18px 0}
+.formbox{max-width:440px;margin:25px auto}.formbox label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.notice{padding:11px 13px;border-radius:9px;background:#edf8f2;color:#176447;margin:12px 0;font-size:14px}
+footer{text-align:center;color:var(--muted);padding:30px 15px;font-size:13px}
+@media(max-width:600px){.hero h1{font-size:24px}.nav{align-items:flex-start}nav{width:100%}nav button{flex:1}.panel{padding:14px}table{font-size:12px}th,td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">✚ <span>CarePlus</span> Pharmacy</div>
+<nav>
+<button class="secondary" onclick="showPage('shop')">Medicines</button>
+<button class="secondary" onclick="showPage('cart')">Cart <span id="cartCount">0</span></button>
+<button class="secondary" onclick="showPage('orders')">My Orders</button>
+<button id="accountBtn" onclick="showPage('account')">Login</button>
+</nav></div></header>
+<main>
+<section id="shopPage">
+<div class="hero"><h1>Your health, our priority.</h1><p>Find everyday healthcare essentials. Check medicine details and stock before adding them to your cart.</p></div>
+<div class="toolbar"><input id="search" placeholder="Search medicine by name..." oninput="renderMedicines()"><select id="category" onchange="renderMedicines()" style="max-width:190px"><option value="">All categories</option><option>Tablet</option><option>Vitamin</option><option>Healthcare</option><option>Prescription</option></select></div>
+<div id="medicineGrid" class="grid"></div>
+</section>
+<section id="cartPage" class="hidden"><div class="panel"><h2>Your Cart</h2><div id="cartContent"></div></div></section>
+<section id="ordersPage" class="hidden"><div class="panel"><h2>My Orders</h2><div id="ordersContent"></div></div></section>
+<section id="accountPage" class="hidden"><div class="panel formbox">
+<h2 id="accountTitle">Login</h2><div id="accountMessage"></div>
+<div id="nameField" class="hidden"><label>Full name</label><input id="fullName" placeholder="Enter your name"></div>
+<label>Email</label><input id="email" type="email" placeholder="you@example.com">
+<label>Password</label><input id="password" type="password" placeholder="At least 4 characters">
+<button style="width:100%;margin-top:16px" id="accountSubmit" onclick="submitAccount()">Login</button>
+<p class="muted" id="switchText">New customer? <a href="#" onclick="toggleRegister();return false">Create account</a></p>
+<div id="loggedInBox" class="hidden"><p id="welcomeText"></p><button class="secondary" onclick="logout()">Logout</button></div>
+</div></section>
+<section id="adminPage" class="hidden"><div class="panel"><h2>Admin – Stock Management</h2><p class="muted">Demo admin can add medicines and update stock quantities.</p>
+<div class="grid"><div><label>Medicine name</label><input id="newName" placeholder="Medicine name"></div><div><label>Category</label><select id="newCategory"><option>Tablet</option><option>Vitamin</option><option>Healthcare</option><option>Prescription</option></select></div><div><label>Price (₹)</label><input id="newPrice" type="number" min="1" placeholder="Price"></div><div><label>Stock quantity</label><input id="newStock" type="number" min="0" placeholder="Stock"></div></div>
+<label>Description</label><input id="newDesc" placeholder="Short description"><button style="margin-top:12px" onclick="addMedicine()">Add medicine</button>
+<div id="adminList"></div></div></section>
+</main>
+<footer>CarePlus Pharmacy · Student demo project · No real payment is collected.</footer>
+<script>
+const starter=[
+{id:1,name:"Paracetamol 500 mg",category:"Tablet",desc:"For temporary relief of fever and mild pain.",price:20,stock:50,icon:"💊"},
+{id:2,name:"Cetirizine 10 mg",category:"Tablet",desc:"Antihistamine medicine for allergy symptoms.",price:15,stock:32,icon:"🌿"},
+{id:3,name:"Vitamin C 500 mg",category:"Vitamin",desc:"Vitamin supplement tablets.",price:60,stock:24,icon:"🍊"},
+{id:4,name:"ORS Sachet",category:"Healthcare",desc:"Oral rehydration salts for fluid replacement.",price:12,stock:40,icon:"🥤"},
+{id:5,name:"Antacid Tablets",category:"Tablet",desc:"For occasional acidity and heartburn.",price:35,stock:18,icon:"🧴"},
+{id:6,name:"Amoxicillin 500 mg",category:"Prescription",desc:"Prescription-only antibiotic. Use only as directed by a clinician.",price:85,stock:10,icon:"💊"}
+];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let medicines=get("cp_meds",starter), users=get("cp_users",[]), cart=get("cp_cart",[]), orders=get("cp_orders",[]), current=get("cp_current",null), registerMode=false;
+function save(){localStorage.setItem("cp_meds",JSON.stringify(medicines));localStorage.setItem("cp_users",JSON.stringify(users));localStorage.setItem("cp_cart",JSON.stringify(cart));localStorage.setItem("cp_orders",JSON.stringify(orders));localStorage.setItem("cp_current",JSON.stringify(current));}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showPage(p){["shop","cart","orders","account","admin"].forEach(x=>document.getElementById(x+"Page").classList.toggle("hidden",x!==p));if(p==="cart")renderCart();if(p==="orders")renderOrders();if(p==="account")renderAccount();if(p==="admin")renderAdmin();}
+function renderMedicines(){let q=document.getElementById("search").value.toLowerCase(),cat=document.getElementById("category").value;let list=medicines.filter(m=>m.name.toLowerCase().includes(q)&&(!cat||m.category===cat));document.getElementById("medicineGrid").innerHTML=list.length?list.map(m=>`<article class="card"><div class="med-icon">${m.icon||"💊"}</div><small class="muted">${esc(m.category)}</small><h3>${esc(m.name)}</h3><div class="desc">${esc(m.desc)}</div><div class="price">₹${m.price}</div><div class="stock ${m.stock===0?"out":m.stock<10?"low":"available"}">${m.stock===0?"Out of stock":m.stock<10?"Only "+m.stock+" left":"In stock: "+m.stock+" units"}</div><div class="buyrow"><input id="qty-${m.id}" type="number" min="1" max="${m.stock}" value="1" ${m.stock===0?"disabled":""}><button onclick="addToCart(${m.id})" ${m.stock===0?"disabled":""}>Add to cart</button></div></article>`).join(""):"<p class='muted'>No matching medicines found.</p>";}
+function addToCart(id){let m=medicines.find(x=>x.id===id),qty=Number(document.getElementById("qty-"+id).value);if(!Number.isInteger(qty)||qty<1){alert("Enter a valid quantity.");return}if(qty>m.stock){alert("Only "+m.stock+" units are available.");return}let item=cart.find(x=>x.id===id);if((item?.qty||0)+qty>m.stock){alert("Cart quantity exceeds available stock.");return}if(item)item.qty+=qty;else cart.push({id,qty});save();updateHeader();alert(m.name+" added to cart.");}
+function updateHeader(){document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);document.getElementById("accountBtn").textContent=current?current.name.split(" ")[0]:"Login";}
+function renderCart(){let el=document.getElementById("cartContent");if(!cart.length){el.innerHTML="<p class='muted'>Your cart is empty.</p><button onclick=\"showPage('shop')\">Browse medicines</button>";return}let total=0;el.innerHTML="<table><thead><tr><th>Medicine</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead><tbody>"+cart.map(x=>{let m=medicines.find(a=>a.id===x.id);if(!m)return "";total+=m.price*x.qty;return `<tr><td>${esc(m.name)}</td><td>₹${m.price}</td><td><button class="secondary" onclick="changeQty(${m.id},-1)">−</button> ${x.qty} <button class="secondary" onclick="changeQty(${m.id},1)">+</button></td><td>₹${m.price*x.qty}</td><td><button class="danger" onclick="removeItem(${m.id})">Remove</button></td></tr>`}).join("")+"</tbody></table><div class='total'>Total: ₹"+total+"</div><div class='panel'><h3>Checkout</h3><label>Delivery address</label><input id='address' placeholder='Enter delivery address'><label style='display:block;margin:12px 0 6px'>Payment method</label><select id='payment'><option>Cash on Delivery</option><option>UPI (demo)</option><option>Card (demo)</option></select><p class='muted'>UPI and Card are demo selections only. No real payment is processed.</p><button onclick='checkout()'>Place order</button></div>";}
+function changeQty(id,d){let x=cart.find(a=>a.id===id),m=medicines.find(a=>a.id===id);if(!x)return;let n=x.qty+d;if(n<1)return;if(n>m.stock){alert("Only "+m.stock+" units available.");return}x.qty=n;save();renderCart();updateHeader();}
+function removeItem(id){cart=cart.filter(x=>x.id!==id);save();renderCart();updateHeader();}
+function checkout(){if(!current){alert("Please login or create an account before placing an order.");showPage("account");return}let address=document.getElementById("address").value.trim();if(!address){alert("Please enter your delivery address.");return}for(let x of cart){let m=medicines.find(a=>a.id===x.id);if(!m||m.stock<x.qty){alert("Stock changed for an item. Please review your cart.");renderCart();return}}let lines=cart.map(x=>{let m=medicines.find(a=>a.id===x.id);m.stock-=x.qty;return {name:m.name,price:m.price,qty:x.qty}});let total=lines.reduce((s,x)=>s+x.price*x.qty,0);orders.unshift({id:Date.now(),date:new Date().toLocaleString(),email:current.email,lines,total,address,payment:document.getElementById("payment").value,status:"Placed"});cart=[];save();renderMedicines();updateHeader();alert("Order placed successfully!");showPage("orders");}
+function renderOrders(){let mine=current?orders.filter(o=>o.email===current.email):[];document.getElementById("ordersContent").innerHTML=!current?"<p>Please login to view your orders.</p><button onclick=\"showPage('account')\">Login</button>":!mine.length?"<p class='muted'>No orders yet.</p>":mine.map(o=>`<div class="panel"><div class="row"><b>Order #${o.id}</b><span class="available">${o.status}</span></div><small class="muted">${esc(o.date)}</small><p>${o.lines.map(x=>esc(x.name)+" × "+x.qty).join("<br>")}</p><b>Total: ₹${o.total}</b><p class="muted">Payment: ${esc(o.payment)} · Delivery: ${esc(o.address)}</p></div>`).join("");}
+function renderAccount(){document.getElementById("loggedInBox").classList.toggle("hidden",!current);document.getElementById("accountTitle").textContent=current?"Account":"Login";document.getElementById("accountMessage").innerHTML=current?"":"";document.getElementById("nameField").classList.add("hidden");document.getElementById("email").parentElement.querySelector("label").textContent="Email";document.getElementById("email").classList.toggle("hidden",!!current);document.getElementById("password").classList.toggle("hidden",!!current);document.getElementById("accountSubmit").classList.toggle("hidden",!!current);document.getElementById("switchText").classList.toggle("hidden",!!current);if(current){document.getElementById("welcomeText").textContent="Logged in as "+current.name+" ("+current.email+")";}else{registerMode=false;updateAccountMode();}}
+function toggleRegister(){registerMode=!registerMode;updateAccountMode();}
+function updateAccountMode(){document.getElementById("accountTitle").textContent=registerMode?"Create account":"Login";document.getElementById("nameField").classList.toggle("hidden",!registerMode);document.getElementById("accountSubmit").textContent=registerMode?"Register":"Login";document.getElementById("switchText").innerHTML=registerMode?'Already registered? <a href="#" onclick="toggleRegister();return false">Login</a>':'New customer? <a href="#" onclick="toggleRegister();return false">Create account</a>';}
+function submitAccount(){let email=document.getElementById("email").value.trim().toLowerCase(),password=document.getElementById("password").value,name=document.getElementById("fullName").value.trim();if(!email||!password||!email.includes("@")){alert("Enter a valid email and password.");return}if(password.length<4){alert("Password must contain at least 4 characters.");return}if(registerMode){if(!name){alert("Enter your name.");return}if(users.some(u=>u.email===email)){alert("This email is already registered. Please login.");return}users.push({name,email,password});current={name,email};}else{let u=users.find(x=>x.email===email&&x.password===password);if(!u){alert("Incorrect email or password. Please register first if you are new.");return}current={name:u.name,email:u.email};}save();updateHeader();renderAccount();alert("Login successful.");}
+function logout(){current=null;save();updateHeader();renderAccount();showPage("shop");}
+function renderAdmin(){if(!current||current.email!=="admin@careplus.demo"){document.getElementById("adminList").innerHTML="<p class='muted'>Admin access only. Login with demo admin account.</p>";return}document.getElementById("adminList").innerHTML="<h3>Current stock</h3><table><tr><th>Medicine</th><th>Stock</th><th>Update stock</th></tr>"+medicines.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.stock}</td><td><input id="stock-${m.id}" type="number" min="0" value="${m.stock}"><button onclick="updateStock(${m.id})">Save</button></td></tr>`).join("")+"</table>";}
+function addMedicine(){if(!current||current.email!=="admin@careplus.demo"){alert("Admin login required.");return}let name=document.getElementById("newName").value.trim(),category=document.getElementById("newCategory").value,price=Number(document.getElementById("newPrice").value),stock=Number(document.getElementById("newStock").value),desc=document.getElementById("newDesc").value.trim();if(!name||!desc||price<=0||!Number.isInteger(stock)||stock<0){alert("Enter valid medicine details.");return}medicines.push({id:Date.now(),name,category,desc,price,stock,icon:"💊"});save();renderAdmin();renderMedicines();alert("Medicine added.");}
+function updateStock(id){let m=medicines.find(x=>x.id===id),n=Number(document.getElementById("stock-"+id).value);if(!Number.isInteger(n)||n<0){alert("Enter a valid stock quantity.");return}m.stock=n;save();renderAdmin();renderMedicines();alert("Stock updated.");}
+function init(){if(!localStorage.getItem("cp_meds"))save();renderMedicines();updateHeader();if(!users.some(u=>u.email==="admin@careplus.demo")){users.push({name:"Demo Admin",email:"admin@careplus.demo",password:"admin123"});save();}}
+init();
+</script>
+</body></html>
